@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; font-family: Arial, sans-serif; background: linear-gradient(135deg, #eaf2f8, #d6e6ff); }
+    .container { width: 100%; max-width: 430px; padding: 28px; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(20, 50, 90, .14); }
+    h1 { margin: 0 0 8px; text-align: center; color: #163b72; font-size: 25px; }
+    .intro { margin: 0 0 22px; text-align: center; color: #5b6573; }
+    label { display: block; margin: 14px 0 6px; color: #243247; font-weight: bold; }
+    input { display: block; width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; background: #fff; }
+    input:focus { outline: 2px solid #9bbcf4; border-color: #285da5; }
+    button { width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 7px; background: #163b72; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #285da5; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .message { display: none; margin-top: 16px; padding: 11px; border-radius: 7px; line-height: 1.5; }
+    .success { display: block; color: #176b38; background: #eaf7ee; }
+    .error { display: block; color: #a12626; background: #fff0f0; }
+    .links { text-align: center; }
+    a { color: #163b72; }
+    .credit { width: 100%; max-width: 430px; text-align: center; color: #34445b; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Student Registration</h1>
+    <p class="intro">Enter the student details below.</p>
+    <form id="registrationForm">
+      <label for="roll_no">Roll Number</label>
+      <input id="roll_no" type="number" name="roll_no" min="1" step="1" required>
+      <label for="name">Student Name</label>
+      <input id="name" type="text" name="name" maxlength="100" required>
+      <label for="class">Class</label>
+      <input id="class" type="number" name="class" min="1" step="1" required>
+      <button id="submitButton" type="submit">Submit Student Data</button>
+      <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+  <div class="container links"><a href="search_student.html">Search Student Record</a></div>
+  <p class="credit">My name is Siddique</p>
+  <script>
+    const form = document.getElementById('registrationForm');
+    const message = document.getElementById('formMessage');
+    const button = document.getElementById('submitButton');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.className = 'message';
+      message.textContent = '';
+      button.disabled = true;
+      button.textContent = 'Saving...';
+
+      const payload = {
+        roll_no: Number(form.roll_no.value),
+        name: form.name.value.trim(),
+        class: Number(form.class.value)
+      };
+
+      try {
+        const response = await fetch('/api/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to save student data.');
+        message.textContent = result.message || 'Student data saved successfully!';
+        message.className = 'message success';
+        form.reset();
+      } catch (error) {
+        message.textContent = error.message || 'A network error occurred.';
+        message.className = 'message error';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Submit Student Data';
+      }
+    });
+  </script>
+</body>
+</html>
